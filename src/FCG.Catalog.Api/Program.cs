@@ -4,6 +4,7 @@ using FCG.Catalog.Infrastructure.Library;
 using FCG.Catalog.Infrastructure.Messaging;
 using FCG.Catalog.Application.Orders;
 using FCG.Catalog.Infrastructure.Orders;
+using FCG.Catalog.Api.Diagnostics;
 using FCG.Catalog.Api.Documentation;
 using FCG.Catalog.Api.Errors;
 using FCG.Catalog.Api.Security;
@@ -52,6 +53,7 @@ if (!builder.Environment.IsDevelopment())
     // Request URLs can contain private search terms; explicit controller audit events omit payload/query.
     builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.None);
     builder.Services.AddHostedService<FCG.Catalog.Api.Diagnostics.RequestTraceLifetime>();
+    builder.Logging.AddStructuredLogging();
     // Framework token failures attach exception details; the authentication event logs bounded metadata instead.
     builder.Logging.AddFilter("Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerHandler", LogLevel.None);
 }
@@ -84,6 +86,7 @@ if (builder.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
     await using var scope = app.Services.CreateAsyncScope();
     await scope.ServiceProvider.GetRequiredService<CatalogDbContext>().Database.MigrateAsync();
 }
+app.UseCorrelationId();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseRouting();
