@@ -29,6 +29,7 @@ spec:
           imagePullPolicy: Never
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities: {drop: [ALL]}
           ports: [{name: http, containerPort: 8080}]
           envFrom:
@@ -52,7 +53,10 @@ spec:
             timeoutSeconds: 5
           volumeMounts:
             - {name: jwt, mountPath: /run/secrets, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
       volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
         - name: jwt
           secret:
             secretName: ${KEYS_SECRET_NAME}
